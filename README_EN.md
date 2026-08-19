@@ -112,13 +112,14 @@ CMake Error at CMakeLists.txt:42:
 
 ### Excluding Specific Commands
 
-After installing `md`, some commands detect whether the output is a TTY and display different styles (e.g., colored output), or are interactive (e.g., `nload`, `htop`), which may not display or work properly.
+Once `md` is enabled, a command's `stdout`/`stderr` are redirected to a pipe for capture, so `stdout`/`stderr` of the captured command are no longer a TTY (in C/C++, `isatty(STDOUT_FILENO)` and `isatty(STDERR_FILENO)` return `false`, while `isatty(STDIN_FILENO)` still returns `true`). This makes commands that detect whether output is a TTY behave differently: they may display different styles (e.g., lose colored output), interactive programs (e.g., `nload`, `htop`) may not display or work properly, and `apt` will additionally print `WARNING: apt does not have a stable CLI interface. Use with caution in scripts.`.
 
-You can manually exclude these commands using `md exclude add <cmd>`:
+You can manually exclude these commands using `md exclude add <cmd>`; excluded commands are not captured, preserving their original display:
 
 ```bash
 md exclude add nload
 md exclude add htop
+md exclude add apt
 ```
 
 ## 📖 Commands

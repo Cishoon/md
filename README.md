@@ -113,13 +113,14 @@ CMake Error at CMakeLists.txt:42:
 
 ### 排除特定命令
 
-安装 `md` 后，某些命令会检测输出环境是否为 TTY，显示不同的样式（如带颜色的输出），或者是可交互的（如 `nload`、`htop`），可能会无法正常显示或使用。
+启用 `md` 后，命令的 stdout/stderr 会被重定向到管道用于捕获，因此被捕获命令的 `stdout`/`stderr` 不再是 TTY（C/C++ 中 `isatty(STDOUT_FILENO)`、`isatty(STDERR_FILENO)` 返回 `false`，而 `isatty(STDIN_FILENO)` 仍为 `true`）。这使得检测输出是否为 TTY 的命令表现异常：显示不同样式（如失去颜色输出）、可交互程序（如 `nload`、`htop`）无法正常显示或使用，`apt` 还会额外输出 `WARNING: apt does not have a stable CLI interface. Use with caution in scripts.`。
 
-可以手动使用 `md exclude add <cmd>` 排除这些命令：
+可以手动使用 `md exclude add <cmd>` 排除这些命令，被排除的命令不会被捕获输出，保持原有显示：
 
 ```bash
 md exclude add nload
 md exclude add htop
+md exclude add apt
 ```
 
 ## 📖 命令
